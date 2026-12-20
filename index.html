@@ -26,10 +26,38 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding-top:15px;color:v
 .wear-nav{display:flex;gap:7px;padding:10px 0 0;flex-wrap:wrap}.wear-nav[hidden]{display:none}.wear-nav .chip{cursor:pointer;font-family:inherit;min-height:38px}.unworn-label{font-size:11px;font-weight:700;color:#8c481d;background:#fff2e6;border:1px solid #ead0b8;padding:7px;border-radius:6px;margin-bottom:8px}.item.unworn{border-color:#e5c8a9}
 </style></head><body><header><div class="headerinner"><div><div class="eyebrow">MY WARDROBE</div><h1>내 옷장</h1><p>2026.12.18 기준</p></div><div class="stats"><div class="stat"><strong>205</strong><span>실물 품목</span></div><div class="stat"><strong>207</strong><span>등록 번호</span></div></div></div></header><main><section class="connect-panel" id="outfit-panel" aria-label="코디추천 프로젝트 연동">
 <div class="connect-heading"><div><h2>코디추천 프로젝트</h2><p>옷을 고르고 요청 문구를 복사해 프로젝트에서 코디를 요청하세요.</p></div><a class="project-link" href="https://chatgpt.com/g/g-p-6b235a45b724819182ba5ddaf5bddca8-kodicuceon-gongyuyong/project" target="_blank" rel="noopener noreferrer">프로젝트 열기</a></div>
-<details id="outfit-details" hidden><summary><strong>선택한 옷 <span id="pick-count">0</span>개</strong><span>코디 요청 작성</span></summary>
-<div class="request-inner"><div class="picked-items" id="picked-items" aria-live="polite">아래 옷 카드에서 선택하세요.</div>
-<div class="request-fields"><div><label for="outfit-occasion">코디 목적</label><select class="control" id="outfit-occasion"><option value="일상 코디">일상 코디</option><option value="데이트룩">데이트룩</option><option value="출근룩">출근룩</option><option value="여행룩">여행룩</option><option value="계절별 코디">계절별 코디</option></select></div><div><label for="outfit-number">추천 개수</label><select class="control" id="outfit-number"><option value="1">1가지</option><option value="3">3가지</option><option value="5" selected>5가지</option></select></div><label class="image-option"><input type="checkbox" id="outfit-image" checked> 착용 예시 이미지 요청</label></div>
-<label for="outfit-prompt" class="request-label">자동 작성 문구</label><textarea id="outfit-prompt" rows="4" readonly placeholder="의류를 선택하면 자동으로 작성됩니다."></textarea><div class="request-buttons"><button type="button" id="copy-outfit" disabled>요청 문구 복사</button><a class="project-link" href="https://chatgpt.com/g/g-p-6b235a45b724819182ba5ddaf5bddca8-kodicuceon-gongyuyong/project" target="_blank" rel="noopener noreferrer">프로젝트 열기</a><button type="button" class="text-button" id="clear-picks" disabled>선택 초기화</button></div><p id="copy-status" role="status" class="request-status"></p><p class="request-help">복사한 문구를 새 프로젝트 채팅에 붙여넣어 전송하세요. 프로젝트 접속 권한은 ChatGPT에서 별도로 관리됩니다.</p></div></details>
+<details id="outfit-details" hidden open><summary><strong>선택한 옷 <span id="pick-count">0</span>개</strong><span>코디 설정</span></summary>
+<div class="request-inner"><div class="picked-items" id="picked-items" aria-live="polite">옷을 고르지 않아도 설정할 수 있습니다.</div>
+<div id="prefs">
+<style>
+#prefs{margin:12px 0;color:var(--ink)}
+#prefs .topline,#prefs .ends,#prefs .meter{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#prefs .topline{margin-bottom:12px}
+#prefs .topline select{width:auto;max-width:54%}
+#prefs .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--bg);border-radius:12px;padding:4px}
+#prefs button{font:inherit;font-size:14px;min-height:44px;border:0;background:transparent;color:var(--forest);border-radius:9px;cursor:pointer;padding:4px;word-break:keep-all}
+#prefs button[aria-pressed=true]{background:var(--forest);color:white;font-weight:700}
+#prefs [hidden]{display:none!important}
+#prefs .pane{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 20px;padding:18px 0}
+#prefs label,#prefs .meter{font-size:14px;font-weight:700;min-width:0}
+#prefs .pane .control{display:block;margin-top:6px;font-weight:400}
+#prefs .control{font-size:16px}
+#prefs .ends,#prefs small{font-size:12px;color:var(--muted);font-weight:400}
+#prefs output{font-size:18px;color:var(--forest)}
+#prefs input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--forest)}
+#prefs .flag{display:flex;align-items:center;gap:8px;min-height:44px}
+#prefs input[type=checkbox]{width:20px;height:20px;accent-color:var(--forest)}
+#prefs .wide{grid-column:1/-1}
+#prefs #resetStyle{text-decoration:underline;font-size:13px}
+@media(max-width:620px){#prefs .pane{grid-template-columns:1fr}#prefs .tabs{grid-template-columns:repeat(2,1fr)}}
+</style>
+<div class="topline"><label for="outfit-occasion">코디 목적</label><select class="control" id="outfit-occasion"><option value="일상 코디">일상 코디</option><option value="데이트룩">데이트룩</option><option value="출근룩">출근룩</option><option value="여행룩">여행룩</option><option value="계절별 코디">계절별 코디</option></select><button id="resetStyle" type="button">설정 초기화</button></div>
+<div class="tabs" role="group" aria-label="코디 설정"></div>
+<div id="optPanels"></div>
+<small>선택값은 이 페이지에서만 유지됩니다. 아래 문구를 복사해 채팅에 붙여넣어 주세요.</small>
+</div>
+
+<label for="outfit-prompt" class="request-label">자동 작성 문구</label><textarea id="outfit-prompt" rows="6" readonly placeholder="설정 항목을 확인하세요."></textarea><div class="request-buttons"><button type="button" id="copy-outfit" disabled>요청 문구 복사</button><a class="project-link" href="https://chatgpt.com/g/g-p-6b235a45b724819182ba5ddaf5bddca8-kodicuceon-gongyuyong/project" target="_blank" rel="noopener noreferrer">프로젝트 열기</a><button type="button" class="text-button" id="clear-picks" disabled>옷 선택 해제</button></div><p id="copy-status" role="status" class="request-status"></p><p class="request-help">복사한 문구를 새 프로젝트 채팅에 붙여넣어 전송하세요. 프로젝트 접속 권한은 ChatGPT에서 별도로 관리됩니다.</p></div></details>
 <noscript><p class="request-help">미리보기에서 의류 선택이 실행되지 않으면 웹 호스팅 주소를 브라우저에서 열어 주세요.</p></noscript></section><div class="browse" id="browse">
 <section class="filters" id="filters" aria-label="옷장 검색과 필터"><div class="field search"><label for="search" class="search-title">옷장 검색</label><div class="search-line"><div class="search-control"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input class="control" id="search" name="q" type="search" placeholder="W번호, 품목명, 브랜드, 색상" autocomplete="off" enterkeyhint="search" aria-describedby="search-hint"><button class="clearsearch" id="clearsearch" type="button" aria-label="검색어 지우기" hidden>×</button></div><button type="button" id="runsearch" class="search-button">검색</button></div><p id="search-hint" class="search-hint">검색어를 입력하거나 검색 버튼을 누르세요.</p></div><div class="field" id="season-field" hidden><label for="season">착용 계절</label><select class="control" id="season"><option value="">전체 계절</option><option>봄</option><option>여름</option><option>가을</option><option>겨울</option><option>미확인</option></select></div><div class="field" id="sort-field" hidden><label for="sort">카테고리 내 정렬</label><select class="control" id="sort"><option value="new">최근 등록순</option><option value="old">W번호순</option><option value="name">품목명순</option></select></div></section>
 <div class="wear-nav" id="wear-nav" role="group" aria-label="착용 상태 선택" hidden><button type="button" class="chip" data-wear="wearable" aria-current="true">착용 가능 <span>195</span></button><button type="button" class="chip" data-wear="all" aria-current="false">전체 옷장 <span>205</span></button><button type="button" class="chip" data-wear="unworn" aria-current="false">안 입는 옷 <span>10</span></button></div><div class="category-label"><strong>카테고리</strong><span>좌우로 밀어 전체 카테고리 선택</span></div>
@@ -73,19 +101,60 @@ catalog.classList.add("js-active");$("season-field").hidden=false;$("sort-field"
 choose(initial?initial.dataset.category:"",false);
 // Project handoff: selections are stored in this tab, not sent automatically.
 const pickMap=new Map(), pickControls=[...catalog.querySelectorAll(".pick-item")];
-const promptText=(items,occasion,count,images)=>items.length?("내 옷장에 등록된 아래 품목을 반드시 포함하여 "+occasion+" "+count+"가지를 추천해 주세요.\n"+items.map(x=>"- "+x.id+" "+x.name).join("\n")+"\n최신 프로젝트 CSV에서 W번호와 보유 상태·착용 상태를 확인하고, 착용 불가 품목은 추천·대체품·이미지에서 제외해 주세요. 추가 의류도 등록된 착용 가능 품목만 사용해 주세요. W번호와 점수를 함께 알려 주세요."+(images?" 실제 등록 사진을 참조하여 착용 예시 이미지도 생성해 주세요.":" 사진은 생성하지 말아 주세요.")):"";
+const defaults=[[3,5,6,6],[6,8,6,6],[4,7,6,7],[3,5,6,7],[4,6,6,6]];
+const panes=['스타일','액세서리','착용 조건','추천 설정'].map((title,i)=>{
+ const b=document.createElement('button'),panel=document.createElement('div');
+ b.type='button';b.textContent=title;panel.id='styleTab'+i;panel.className='pane';panel.hidden=i!==0;
+ b.setAttribute('aria-controls',panel.id);b.setAttribute('aria-pressed',String(!i));
+ b.onclick=()=>{panes.forEach(([other,part])=>{part.hidden=part!==panel;other.setAttribute('aria-pressed',String(other===b))})};
+ $('prefs').querySelector('.tabs').append(b);$('optPanels').append(panel);return [b,panel]
+});
+const dialNames=['격식','꾸밈 정도','트렌디함','색상 밝기'],ends=[['편한 마실','정장'],['자연스러운 일상','화보 스타일'],['클래식','실험적'],['블랙·차콜','화이트·크림']];
+const addOpt=(i,s)=>panes[i][1].insertAdjacentHTML('beforeend',s);
+dialNames.forEach((name,i)=>addOpt(0,'<div><div class="meter"><label for="dial'+i+'">'+name+'</label><output id="val'+i+'" for="dial'+i+'"></output></div><input id="dial'+i+'" type="range" min="1" max="10" step="1"><div class="ends"><span>'+ends[i][0]+'</span><span>'+ends[i][1]+'</span></div></div>'));
+const options54=[[1,'모자','캡모자 비니 미착용'],[1,'머플러','착용 미착용'],[1,'귀마개','착용 미착용'],[2,'상의 구성','단독 레이어드'],[2,'야외 활동','30분_이내 약_1시간 2시간_이상'],[2,'보온성','가볍게 적당히 따뜻하게'],[3,'스타일','미니멀 캐주얼 스트릿 빈티지 아메카지'],[3,'다양성','익숙한_조합 새로운_조합'],[3,'신발','디자인_우선 착화감_우선'],[3,'이미지','생성 생략'],[3,'추천 수량','1벌 2벌 3벌 4벌 5벌']];
+options54.forEach(([i,name,list],j)=>addOpt(i,'<label>'+name+'<select class="control" id="pref'+j+'">'+('자동 '+list).split(' ').map(v=>'<option>'+v.replaceAll('_',' ')+'</option>').join('')+'</select></label>'));
+addOpt(1,'<label class="flag"><input type="checkbox" id="pack54">가방 포함</label><label class="flag"><input type="checkbox" id="audio54">헤드셋 포함</label><small class="wide">헤드셋을 선택하면 귀마개는 제외됩니다.</small>');
+addOpt(2,'<label>착용 희망 W번호<input class="control" id="want54" placeholder="예: W0004, W0206"></label><label>제외 W번호<input class="control" id="omit54" placeholder="예: W0037"></label><small class="wide">옷 카드에서 선택한 품목도 착용 희망에 포함됩니다.</small>');
+let oldEar='자동';
+function preset54(){defaults[$('outfit-occasion').selectedIndex].forEach((n,i)=>$('dial'+i).value=n)}
+function build54(){
+ const ear=$('pref2'),head=$('audio54').checked;
+ if(head&&!ear.disabled){oldEar=ear.value;ear.value='미착용';ear.disabled=true}
+ if(!head&&ear.disabled){ear.disabled=false;ear.value=oldEar}
+ const nums=dialNames.map((_,i)=>$('val'+i).value=$('dial'+i).value);
+ const parseIds=id=>$(id).value.trim().toUpperCase().split(/[\s,，;/]+/).filter(Boolean).map(v=>/^W?\d{1,4}$/.test(v)?'W'+v.replace('W','').padStart(4,'0'):v);
+ const want=[...new Set([...pickMap.keys(),...parseIds('want54')])],omit=[...new Set(parseIds('omit54'))];
+ const errors=[];
+ for(const id of new Set([...want,...omit])){
+ const card=[...catalog.querySelectorAll('article.item')].find(el=>el.dataset.id===id);
+ if(!card)errors.push(id+' 등록 번호 확인 필요');
+ else if(want.includes(id)&&omit.includes(id))errors.push(id+' 희망·제외 중복');
+ else if(want.includes(id)&&card.dataset.wear!=='wearable')errors.push(id+' 착용 불가');
+ }
+ const lines=[$('outfit-occasion').value+' 추천 부탁드립니다. '+nums.join('/')+' (격식/꾸밈/트렌디함/밝기)'];
+ if(want.length)lines.push('반드시 포함: '+want.join(', '));
+ if(omit.length)lines.push('제외: '+omit.join(', '));
+ lines.push(options54.map((o,i)=>o[1]+': '+$('pref'+i).value).join(' · '),'가방: '+($('pack54').checked?'포함':'제외')+' · 헤드셋: '+(head?'포함':'제외'),'최신 옷장 CSV에서 착용 가능한 등록품만 사용하고 W번호와 점수를 알려 주세요.');
+ $('outfit-prompt').value=errors.length?'':lines.join('\n');$('copy-outfit').disabled=!!errors.length;$('copy-status').textContent=errors.join(' · ');
+}
+$('prefs').addEventListener('input',build54);
+$('prefs').addEventListener('change',e=>{if(e.target.id==='outfit-occasion')preset54();build54()});
+$('resetStyle').onclick=()=>{for(const el of $('prefs').querySelectorAll('select,input')){if(el.tagName==='SELECT')el.selectedIndex=0;else if(el.type==='checkbox')el.checked=false;else if(el.type==='text')el.value=''}oldEar='자동';preset54();panes[0][0].click();build54()};
+preset54();
+
 function updatePicks(){
  const entries=[...pickMap.values()],count=entries.length;
  $("pick-count").textContent=count;$("dock-count").textContent=count;
  const wrap=$("picked-items");wrap.replaceChildren();
- if(!count)wrap.textContent="아래 옷 카드에서 선택하세요.";
+ if(!count)wrap.textContent="옷을 고르지 않아도 설정할 수 있습니다.";
  for(const item of entries){const b=document.createElement("button");b.type="button";b.className="picked-chip";b.textContent=item.id+" "+item.name+" ×";b.setAttribute("aria-label",item.id+" 선택 해제");b.addEventListener("click",()=>{pickMap.delete(item.id);updatePicks();});wrap.appendChild(b);}
  for(const input of pickControls){const checked=pickMap.has(input.dataset.id);input.checked=checked;input.closest(".item").classList.toggle("picked",checked);}
- $("outfit-prompt").value=promptText(entries,$("outfit-occasion").value,$("outfit-number").value,$("outfit-image").checked);
- $("copy-outfit").disabled=!count;$("clear-picks").disabled=!count;$("outfit-dock").hidden=!count;document.body.classList.toggle("has-outfit",!!count);$("copy-status").textContent="";
+
+ $("clear-picks").disabled=!count;$("outfit-dock").hidden=!count;document.body.classList.toggle("has-outfit",!!count);build54();
 }
 for(const input of pickControls)input.addEventListener("change",()=>{const el=input.closest(".item");if(input.checked)pickMap.set(el.dataset.id,{id:el.dataset.id,name:el.dataset.name});else pickMap.delete(el.dataset.id);updatePicks();});
-["outfit-occasion","outfit-number","outfit-image"].forEach(id=>$(id).addEventListener("change",updatePicks));
+
 $("clear-picks").addEventListener("click",()=>{pickMap.clear();updatePicks();});
 $("show-outfit").addEventListener("click",()=>{$("outfit-details").open=true;$("outfit-panel").scrollIntoView({behavior:"smooth",block:"start"});});
 $("copy-outfit").addEventListener("click",async()=>{const area=$("outfit-prompt");if(!area.value)return;try{if(!navigator.clipboard?.writeText)throw new Error("clipboard unavailable");await navigator.clipboard.writeText(area.value);$("copy-status").textContent="복사했습니다. 프로젝트를 열고 채팅에 붙여넣으세요.";}catch(e){area.focus();area.select();let ok=false;try{ok=document.execCommand("copy");}catch(ignore){}$("copy-status").textContent=ok?"복사했습니다. 프로젝트를 열어 붙여넣으세요.":"자동 복사가 제한되었습니다. 위 문구를 길게 눌러 직접 복사해 주세요."; }});
