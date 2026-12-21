@@ -54,7 +54,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding-top:15px;color:v
 <div class="topline"><label for="outfit-occasion">코디 목적</label><select class="control" id="outfit-occasion"><option value="일상 코디">일상 코디</option><option value="데이트룩">데이트룩</option><option value="출근룩">출근룩</option><option value="여행룩">여행룩</option><option value="계절별 코디">계절별 코디</option></select><button id="resetStyle" type="button">설정 초기화</button></div>
 <div class="tabs" role="group" aria-label="코디 설정"></div>
 <div id="optPanels"></div>
-<small>선택값은 이 페이지에서만 유지됩니다. 아래 문구를 복사해 채팅에 붙여넣어 주세요.</small>
+<small>선택값은 이 페이지에서만 유지됩니다. 아래 문구를 복사해 채팅에 붙여넣어 주세요. 무신사·국내 커뮤니티 조사와 색 조합 검증은 요청 후 ChatGPT에서 진행합니다.</small>
 </div>
 
 <label for="outfit-prompt" class="request-label">자동 작성 문구</label><textarea id="outfit-prompt" rows="6" readonly placeholder="설정 항목을 확인하세요."></textarea><div class="request-buttons"><button type="button" id="copy-outfit" disabled>요청 문구 복사</button><a class="project-link" href="https://chatgpt.com/g/g-p-6b235a45b724819182ba5ddaf5bddca8-kodicuceon-gongyuyong/project" target="_blank" rel="noopener noreferrer">프로젝트 열기</a><button type="button" class="text-button" id="clear-picks" disabled>옷 선택 해제</button></div><p id="copy-status" role="status" class="request-status"></p><p class="request-help">복사한 문구를 새 프로젝트 채팅에 붙여넣어 전송하세요. 프로젝트 접속 권한은 ChatGPT에서 별도로 관리됩니다.</p></div></details>
@@ -138,7 +138,7 @@ function build54(){
  const lines=[$('outfit-occasion').value+' 추천 부탁드립니다. '+(autoStyle?'격식·꾸밈·트렌디함·밝기는 자동 추천해 주세요.':nums.join('/')+' (격식/꾸밈/트렌디함/밝기)')];
  if(want.length)lines.push('반드시 포함: '+want.join(', '));
  if(omit.length)lines.push('제외: '+omit.join(', '));
- lines.push(options54.map((o,i)=>o[1]+': '+$('pref'+i).value).join(' · '),'가방: '+($('pack54').checked?'포함':'제외')+' · 헤드셋: '+(head?'포함':'제외'),'최신 옷장 CSV에서 착용 가능한 등록품만 사용하고 W번호와 점수를 알려 주세요.');
+ lines.push(options54.map((o,i)=>o[1]+': '+$('pref'+i).value).join(' · '),'가방: '+($('pack54').checked?'포함':'제외')+' · 헤드셋: '+(head?'포함':'제외'),'최신 옷장 CSV에서 착용 가능한 등록품만 사용하고 W번호와 점수를 알려 주세요. 매 추천 시 무신사 스냅 실착 사진과 국내 패션 커뮤니티 최소 1곳을 새로 조사하고 실제 확인한 출처 링크·관찰점과 확인 실패 여부를 알려 주세요. 색 조합을 최우선으로 명도·채도·색 면적·대비·포인트·신발과 소품의 연결을 검증하고 각 코디의 구체적인 배색 이유와 색 조화 점수(2점 만점)를 표시해 주세요.');
  $('outfit-prompt').value=errors.length?'':lines.join('\n');$('copy-outfit').disabled=!!errors.length;$('copy-status').textContent=errors.join(' · ');
 }
 $('prefs').addEventListener('input',build54);
