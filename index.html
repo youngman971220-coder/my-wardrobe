@@ -51,7 +51,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding-top:15px;color:v
 #prefs #resetStyle{text-decoration:underline;font-size:13px}
 @media(max-width:620px){#prefs .pane{grid-template-columns:1fr}#prefs .tabs{grid-template-columns:repeat(2,1fr)}}
 </style>
-<div class="topline"><label for="outfit-occasion">코디 목적</label><select class="control" id="outfit-occasion"><option value="일상 코디">일상 코디</option><option value="데이트룩">데이트룩</option><option value="출근룩">출근룩</option><option value="여행룩">여행룩</option><option value="계절별 코디">계절별 코디</option></select><button id="resetStyle" type="button">설정 초기화</button></div>
+<div class="topline"><label for="outfit-occasion">착용 상황</label><select class="control" id="outfit-occasion"><option value="자동">자동</option><option value="마실">마실룩</option><option value="일상">일상 코디</option><option value="출근">출근룩</option><option value="데이트">데이트룩</option><option value="여행">여행룩</option><option value="모임">모임룩</option><option value="하객">하객룩</option><option value="운동">운동룩</option><option value="계절별">계절별 코디</option></select><button id="resetStyle" type="button">설정 초기화</button></div>
 <div class="tabs" role="group" aria-label="코디 설정"></div>
 <div id="optPanels"></div>
 <small>선택값은 이 페이지에서만 유지됩니다. 아래 문구를 복사해 채팅에 붙여넣어 주세요. 무신사·국내 커뮤니티 조사와 색 조합 검증은 요청 후 ChatGPT에서 진행합니다.</small>
@@ -101,7 +101,7 @@ catalog.classList.add("js-active");$("season-field").hidden=false;$("sort-field"
 choose(initial?initial.dataset.category:"",false);
 // Project handoff: selections are stored in this tab, not sent automatically.
 const pickMap=new Map(), pickControls=[...catalog.querySelectorAll(".pick-item")];
-const defaults=[[3,5,6,6],[6,8,6,6],[4,7,6,7],[3,5,6,7],[4,6,6,6]];
+const defaults={"자동":[3,5,6,6],"마실":[2,3,4,6],"일상":[3,5,6,6],"출근":[4,6,6,6],"데이트":[6,8,6,6],"여행":[3,6,5,6],"모임":[5,7,6,6],"하객":[7,7,5,4],"운동":[1,2,3,5],"계절별":[4,6,6,6]};
 const panes=['스타일','액세서리','착용 조건','추천 설정'].map((title,i)=>{
  const b=document.createElement('button'),panel=document.createElement('div');
  b.type='button';b.textContent=title;panel.id='styleTab'+i;panel.className='pane';panel.hidden=i!==0;
@@ -118,7 +118,7 @@ options54.forEach(([i,name,list],j)=>addOpt(i,'<label>'+name+'<select class="con
 addOpt(1,'<label class="flag"><input type="checkbox" id="pack54">가방 포함</label><label class="flag"><input type="checkbox" id="audio54">헤드셋 포함</label><small class="wide">헤드셋을 선택하면 귀마개는 제외됩니다.</small>');
 addOpt(2,'<label>착용 희망 W번호<input class="control" id="want54" placeholder="예: W0004, W0206"></label><label>제외 W번호<input class="control" id="omit54" placeholder="예: W0037"></label><small class="wide">옷 카드에서 선택한 품목도 착용 희망에 포함됩니다.</small>');
 let oldEar='자동';
-function preset54(){defaults[$('outfit-occasion').selectedIndex].forEach((n,i)=>$('dial'+i).value=n)}
+function preset54(){(defaults[$('outfit-occasion').value]||defaults.자동).forEach((n,i)=>$('dial'+i).value=n)}
 function build54(){
  const ear=$('pref2'),head=$('audio54').checked;
  if(head&&!ear.disabled){oldEar=ear.value;ear.value='미착용';ear.disabled=true}
@@ -135,7 +135,7 @@ function build54(){
  else if(want.includes(id)&&omit.includes(id))errors.push(id+' 희망·제외 중복');
  else if(want.includes(id)&&card.dataset.wear!=='wearable')errors.push(id+' 착용 불가');
  }
- const lines=[$('outfit-occasion').value+' 추천 부탁드립니다. '+(autoStyle?'격식·꾸밈·트렌디함·밝기는 자동 추천해 주세요.':nums.join('/')+' (격식/꾸밈/트렌디함/밝기)')];
+ const lines=['코디 추천 부탁드립니다. 착용 상황: '+$('outfit-occasion').value+'. '+(autoStyle?'격식·꾸밈·트렌디함·밝기는 자동 추천해 주세요.':nums.join('/')+' (격식/꾸밈/트렌디함/밝기)')];
  if(want.length)lines.push('반드시 포함: '+want.join(', '));
  if(omit.length)lines.push('제외: '+omit.join(', '));
  lines.push(options54.map((o,i)=>o[1]+': '+$('pref'+i).value).join(' · '),'가방: '+($('pack54').checked?'포함':'제외')+' · 헤드셋: '+(head?'포함':'제외'),'최신 옷장 CSV에서 착용 가능한 등록품만 사용하고 W번호와 점수를 알려 주세요. 매 추천 시 무신사 스냅 실착 사진과 국내 패션 커뮤니티 최소 1곳을 새로 조사하고 실제 확인한 출처 링크·관찰점과 확인 실패 여부를 알려 주세요. 색 조합을 최우선으로 명도·채도·색 면적·대비·포인트·신발과 소품의 연결을 검증하고 각 코디의 구체적인 배색 이유와 색 조화 점수(2점 만점)를 표시해 주세요.');
