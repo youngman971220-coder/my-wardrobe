@@ -111,6 +111,7 @@ const panes=['스타일','액세서리','착용 조건','추천 설정'].map((ti
 });
 const dialNames=['격식','꾸밈 정도','트렌디함','색상 밝기'],ends=[['편한 마실','정장'],['자연스러운 일상','화보 스타일'],['클래식','실험적'],['블랙·차콜','화이트·크림']];
 const addOpt=(i,s)=>panes[i][1].insertAdjacentHTML('beforeend',s);
+addOpt(0,'<div class="wide"><label class="flag"><input id="styleAuto" type="checkbox" aria-describedby="autoHelp">슬라이더 없이 자동 추천</label><small id="autoHelp">격식·꾸밈·트렌디함·밝기만 자동으로 정하고, 선택한 옷과 다른 조건은 그대로 반영합니다.</small></div>');
 dialNames.forEach((name,i)=>addOpt(0,'<div><div class="meter"><label for="dial'+i+'">'+name+'</label><output id="val'+i+'" for="dial'+i+'"></output></div><input id="dial'+i+'" type="range" min="1" max="10" step="1"><div class="ends"><span>'+ends[i][0]+'</span><span>'+ends[i][1]+'</span></div></div>'));
 const options54=[[1,'모자','캡모자 비니 미착용'],[1,'머플러','착용 미착용'],[1,'귀마개','착용 미착용'],[2,'상의 구성','단독 레이어드'],[2,'야외 활동','30분_이내 약_1시간 2시간_이상'],[2,'보온성','가볍게 적당히 따뜻하게'],[3,'스타일','미니멀 캐주얼 스트릿 빈티지 아메카지'],[3,'다양성','익숙한_조합 새로운_조합'],[3,'신발','디자인_우선 착화감_우선'],[3,'이미지','생성 생략'],[3,'추천 수량','1벌 2벌 3벌 4벌 5벌']];
 options54.forEach(([i,name,list],j)=>addOpt(i,'<label>'+name+'<select class="control" id="pref'+j+'">'+('자동 '+list).split(' ').map(v=>'<option>'+v.replaceAll('_',' ')+'</option>').join('')+'</select></label>'));
@@ -122,6 +123,8 @@ function build54(){
  const ear=$('pref2'),head=$('audio54').checked;
  if(head&&!ear.disabled){oldEar=ear.value;ear.value='미착용';ear.disabled=true}
  if(!head&&ear.disabled){ear.disabled=false;ear.value=oldEar}
+ const autoStyle=$('styleAuto').checked;
+ dialNames.forEach((_,i)=>{const dial=$('dial'+i);dial.disabled=autoStyle;dial.parentElement.hidden=autoStyle});
  const nums=dialNames.map((_,i)=>$('val'+i).value=$('dial'+i).value);
  const parseIds=id=>$(id).value.trim().toUpperCase().split(/[\s,，;/]+/).filter(Boolean).map(v=>/^W?\d{1,4}$/.test(v)?'W'+v.replace('W','').padStart(4,'0'):v);
  const want=[...new Set([...pickMap.keys(),...parseIds('want54')])],omit=[...new Set(parseIds('omit54'))];
@@ -132,7 +135,7 @@ function build54(){
  else if(want.includes(id)&&omit.includes(id))errors.push(id+' 희망·제외 중복');
  else if(want.includes(id)&&card.dataset.wear!=='wearable')errors.push(id+' 착용 불가');
  }
- const lines=[$('outfit-occasion').value+' 추천 부탁드립니다. '+nums.join('/')+' (격식/꾸밈/트렌디함/밝기)'];
+ const lines=[$('outfit-occasion').value+' 추천 부탁드립니다. '+(autoStyle?'격식·꾸밈·트렌디함·밝기는 자동 추천해 주세요.':nums.join('/')+' (격식/꾸밈/트렌디함/밝기)')];
  if(want.length)lines.push('반드시 포함: '+want.join(', '));
  if(omit.length)lines.push('제외: '+omit.join(', '));
  lines.push(options54.map((o,i)=>o[1]+': '+$('pref'+i).value).join(' · '),'가방: '+($('pack54').checked?'포함':'제외')+' · 헤드셋: '+(head?'포함':'제외'),'최신 옷장 CSV에서 착용 가능한 등록품만 사용하고 W번호와 점수를 알려 주세요.');
