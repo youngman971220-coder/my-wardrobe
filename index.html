@@ -24,6 +24,18 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding-top:15px;color:v
 @media(max-width:500px){.connect-panel{padding:11px;margin:0 0 6px}.connect-heading{gap:7px;align-items:flex-start}.connect-heading h2{font-size:16px}.connect-heading p{font-size:11px;line-height:1.4}.project-link{font-size:12px;padding:7px 10px;min-height:38px}.request-inner{padding:9px}.request-inner textarea{font-size:16px}.pick-control{font-size:11px;gap:5px;padding:6px}.request-buttons{gap:6px}}
 
 .wear-nav{display:flex;gap:7px;padding:10px 0 0;flex-wrap:wrap}.wear-nav[hidden]{display:none}.wear-nav .chip{cursor:pointer;font-family:inherit;min-height:38px}.unworn-label{font-size:11px;font-weight:700;color:#8c481d;background:#fff2e6;border:1px solid #ead0b8;padding:7px;border-radius:6px;margin-bottom:8px}.item.unworn{border-color:#e5c8a9}
+/* 목록 사진은 첫 열의 너비를 기준으로 배치하고 상세 정보의 높이와 분리한다. */
+.cards.list{grid-template-columns:minmax(0,1fr)}
+.cards.list .item{min-width:0;align-items:start}
+.cards.list .item>.photo{align-self:start;min-width:0;width:100%;max-width:100%;height:auto;aspect-ratio:1}
+.cards.list .item>.photo img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain}
+.cards.list .item>.info{min-width:0;overflow-wrap:anywhere}
+.cards.list .item details dl{grid-template-columns:100px minmax(0,1fr)}
+@media(max-width:500px){
+  .cards.list .item details dl{grid-template-columns:minmax(0,1fr)}
+  .cards.list .item details dt{padding-bottom:0}
+  .cards.list .item details dd{padding-top:0}
+}
 </style></head><body><header><div class="headerinner"><div><div class="eyebrow">MY WARDROBE</div><h1>내 옷장</h1><p>2026.12.23 기준</p></div><div class="stats"><div class="stat"><strong>207</strong><span>실물 품목</span></div><div class="stat"><strong>209</strong><span>등록 번호</span></div></div></div></header><main><section class="connect-panel" id="outfit-panel" aria-label="코디추천 프로젝트 연동">
 <div class="connect-heading"><div><h2>코디추천 프로젝트</h2><p>옷을 고르고 요청 문구를 복사해 프로젝트에서 코디를 요청하세요.</p></div><a class="project-link" href="https://chatgpt.com/g/g-p-6b235a45b724819182ba5ddaf5bddca8-kodicuceon-gongyuyong/project" target="_blank" rel="noopener noreferrer">프로젝트 열기</a></div>
 <details id="outfit-details" hidden open><summary><strong>선택한 옷 <span id="pick-count">0</span>개</strong><span>코디 설정</span></summary>
