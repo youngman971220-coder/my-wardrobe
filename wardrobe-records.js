@@ -66,8 +66,9 @@ body.jmode #outfit-dock{display:none!important}
 document.head.append(style);
 page.insertAdjacentHTML('beforebegin',`<nav id="record-nav" aria-label="내 옷장 메뉴"><button aria-pressed="true">옷장</button><button aria-pressed="false">선호 리스트</button><button aria-pressed="false">착용 기록</button></nav>
 <section id="journal" hidden aria-labelledby="jtitle">
-<div class="jtop"><h2 id="jtitle"></h2><div id="jactions" hidden><button class="jbtn" id="jreload">새로고침</button> <button class="jbtn" id="jlock">잠그기</button></div></div>
-<div id="jlocked"><b>내 기록 열기</b><p>개인 키 파일을 선택해 두 탭을 함께 열 수 있습니다.<br>키는 이 페이지에서만 사용하며 서버에 보내지 않습니다.</p>
+<div class="jtop"><h2 id="jtitle"></h2><div id="jactions" hidden><button class="jbtn" id="jreload">새로고침</button> <button class="jbtn" id="jlock">잠그기 · 자동 열기 해제</button></div></div>
+<div id="jlocked"><b>처음 한 번만 연결하세요</b><p>개인 키 파일을 선택하면 선호 리스트와 착용 기록이 열립니다.<br>파일은 서버로 보내지 않습니다.</p>
+<label style="display:flex;justify-content:center;gap:8px;align-items:center;padding-top:10px"><input type="checkbox" id="jremember" checked style="width:19px;height:19px;accent-color:var(--forest)">이 브라우저에서 다음부터 자동으로 열기</label><p style="font-size:12px">이 브라우저를 쓰는 사람은 기록을 볼 수 있습니다.<br>공용 기기에서는 체크를 해제하세요.</p>
 <input type="file" id="jfile" hidden><button id="jchoose" class="jbtn jgo">개인 키 파일 선택</button></div>
 <p id="jstatus" role="status"></p>
 <div id="jresults" hidden><div id="jtime"></div><p id="jtip">평가와 즐겨찾기 변경은 이 브라우저에만 암호화해 저장합니다. 사이트 데이터를 지우면 삭제됩니다.</p><p id="jnote" role="status"></p><div class="jmodes" id="jmodes"></div><div id="jpanel"></div><div id="jtools" class="jtools"><input class="control" id="jsearch" type="search" placeholder="W번호, 품목명, 날짜, 코디 검색" aria-label="저장한 코디 검색"><select id="jfilter" class="control" aria-label="기록 분류"></select></div>
@@ -116,7 +117,7 @@ async function saveLocal(id,choice){
   localStorage.setItem(stash,raw);revision=raw;notes=next;
   render();msg.textContent='이 브라우저에 암호화해 저장했습니다.';
  }catch{if(k===localKey)msg.textContent='저장 실패 · 브라우저의 저장 공간과 권한을 확인해 주세요.'}
- finally{saving=false}
+ finally{saving=false;if(remotePending)checkLive()}
 }
 function editor(card,r){
  const fav=tab===1,id=identity(r),saved=notes[id]||{};
@@ -192,12 +193,56 @@ function usage(){
 
 let tab=0,key=null,data=null,clock='',limit=12,serial=0;
 const filters=[[],['전체 선호','최선호 · 매우 만족','선호 · 만족','캐주얼 선호','즐겨찾기 · 최선호','즐겨찾기 · 만족','보류'],['최종 기록','실착 확인','일부 실착','확정 · 실착 미확인','변경 전','외부앱 · 실착 미확인']];
+// Only the browser receives a user-selected file. Persist non-exportable Web Crypto handles.
+const slot='my-wardrobe:journal', channel=(()=>{try{return typeof BroadcastChannel==='function'?new BroadcastChannel(slot):null}catch{return null}})();
+let restoring=false;
+function handles(action,entry){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(slot,1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('handles');
+  req.onerror=req.onblocked=()=>reject(Error('storage'));
+  req.onsuccess=()=>{
+   const db=req.result;
+   try{
+    const tx=db.transaction('handles',action==='get'?'readonly':'readwrite');
+    const st=tx.objectStore('handles');
+    const q=action==='get'?st.get('access'):action==='put'?st.put(entry,'access'):st.delete('access');
+    tx.oncomplete=()=>{db.close();resolve(q.result)};
+    tx.onabort=()=>{db.close();reject(Error('storage'))};
+   }catch(e){db.close();reject(e)}
+  };
+ });
+}
+async function forget(){
+ locked();$('jremember').checked=false;
+ try{await handles('delete');channel?.postMessage('lock');$('jstatus').textContent='자동 열기를 해제했습니다.'}
+ catch{$('jstatus').textContent='이 화면을 잠갔습니다. 자동 열기 해제를 확인하지 못했습니다. 공유 기기에서는 사이트 데이터를 삭제해 주세요.'}
+}
+if(channel)channel.onmessage=e=>{if(e.data==='lock'){locked();$('jremember').checked=false}};
+async function restore(){
+ if(restoring||data||!tab||!$('jremember').checked)return;
+ const token=serial;
+ restoring=true;$('jlocked').hidden=true;$('jstatus').textContent='기록 확인 중…';
+ try{
+  const item=await handles('get');
+  if(token!==serial)return;
+  if(item&&item.k?.extractable===false&&item.dk?.extractable===false){
+   restoring=false;await load(null,item);return;
+  }
+ }catch{}
+ finally{
+  restoring=false;
+  if(token===serial&&!data){$('jlocked').hidden=false;$('jstatus').textContent=''}
+ }
+}
+window.addEventListener('pageshow',e=>{if(e.persisted&&tab)restore()});
+
 function change(i){
  if(i===tab)return;
  mode=0;selected=month="";tab=i; tabs.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
  page.hidden=!!i;document.body.classList.toggle('jmode',!!i);$('journal').hidden=!i;
  $('jtitle').textContent=tabs[i].textContent;$('jsearch').value='';$('jfilter').replaceChildren(...filters[i].map((s,j)=>new Option(s,String(j))));
- limit=12;if(i&&data)render();
+ limit=12;if(i&&data){render();checkLive()}else if(i)restore();
 }
 tabs.forEach((b,i)=>b.onclick=()=>change(i));
 function locked(){
@@ -206,7 +251,7 @@ function locked(){
  $('jfilter').value='0';clock='';$('jgrid').replaceChildren();$('jsearch').value='';$('jcount').textContent=$('jtime').textContent=$('jstatus').textContent='';
  $('jlocked').hidden=false;$('jresults').hidden=$('jactions').hidden=true;$('jchoose').disabled=false;$('jfile').value='';
 }
-$('jlock').onclick=locked;
+$('jlock').onclick=forget;
 window.addEventListener('pagehide',locked);
 function render(){
  if(!tab||!data)return;
@@ -246,13 +291,13 @@ function render(){
 }
 $('jmore').onclick=()=>{limit+=12;render()};$('jfilter').onchange=$('jsearch').oninput=()=>{limit=12;render()};
 const bytes=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
-async function load(file){
+async function load(file,remembered,incoming){
  const seq=++serial;$('jstatus').textContent='기록 확인 중…';$('jchoose').disabled=true;
  try{
-  const raw=window.wardrobeSnapshot||await (async()=>{const res=await fetch('./wardrobe-records.json',{cache:'no-store',referrerPolicy:'no-referrer'});if(!res.ok)throw Error('fetch');return res.json()})();
+  const raw=incoming||window.wardrobeSnapshot||await (async()=>{const res=await fetch('./wardrobe-records.json',{cache:'no-store',referrerPolicy:'no-referrer'});if(!res.ok)throw Error('fetch');return res.json()})();
   if(!crypto.subtle||raw.format!==1||!Array.isArray(raw.versions)||raw.versions.length!==4||!raw.versions.every(v=>Number.isSafeInteger(v)&&v>=0)||!Number.isFinite(Date.parse(raw.updated)))throw Error('format');
   if(lastV&&(raw.versions.some((v,i)=>v<lastV[i])||(raw.versions.join()===lastV.join()&&lastRaw!==raw.data)))throw Error('conflict');
-  let k=key,dk=localKey;
+  let k=remembered?.k||key,dk=remembered?.dk||localKey;
   if(file){
    if(file.size>12000)throw Error('file');
    const pem=(await file.text()).replace(/-----[^-]+-----|\s+/g,'');
@@ -262,19 +307,64 @@ async function load(file){
   const decrypted=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(raw.iv),additionalData:new TextEncoder().encode(raw.versions.join(','))},aes,bytes(raw.data));
   const next=JSON.parse(new TextDecoder().decode(decrypted));
   if(!['favorites','history','external'].every(s=>Array.isArray(next[s])&&next[s].every(x=>Array.isArray(x.items))))throw Error('data');
+  let hint='';
+  if(seq!==serial)return;
+  if(file){
+   if($('jremember').checked){
+    try{
+     if(k.extractable||dk.extractable)throw Error();
+     await handles('put',{k,dk});
+     const test=await handles('get');
+     if(!test||test.k?.extractable!==false||test.dk?.extractable!==false)throw Error();
+     hint='자동 열기 사용 중 · 잠그면 이 브라우저에서 자동 열기가 해제됩니다.';
+    }catch{hint='이 브라우저에서는 자동 열기를 저장하지 못했습니다. 다음에 파일을 다시 선택해 주세요.'}
+   }else{
+    try{await handles('delete')}catch{hint='브라우저의 자동 열기 저장 상태를 확인하지 못했습니다.'}
+   }
+  }else if(remembered)hint='이 브라우저에서 자동으로 열었습니다.';
   let saved;
   try{saved=await readLocal(dk)}catch{}
   if(seq!==serial)return;
   localKey=dk;notes=saved?.[0]||{};revision=saved?.[1]||null;writable=!!saved;
-  $('jnote').textContent=saved?'':'이 기기 저장소를 열지 못했습니다. 기존 값을 보호하기 위해 저장을 중지했습니다.';
+  $('jnote').textContent=saved?hint:'이 기기 저장소를 열지 못했습니다. 기존 값을 보호하기 위해 저장을 중지했습니다.';
   lastV=raw.versions;lastRaw=raw.data;
   key=k;data=next;clock=(offline?'오프라인 저장본':'서버 기록 확인 완료')+' · 원본 반영 '+stamp(raw.updated)+' · 열람 확인 '+stamp(Date.now())+' (한국 시간)';
   $('jlocked').hidden=true;$('jresults').hidden=$('jactions').hidden=false;$('jstatus').textContent='';render();
- }catch(e){if(seq===serial)$('jstatus').textContent=(data?'이전 기록 유지 · ':'')+(e.message==='conflict'?'원본 버전 충돌로 갱신을 중단했습니다.':e.message==='format'?'파일 형식 또는 브라우저 보안 기능을 확인해 주세요.':e.message==='fetch'?'기록 파일을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.':'열 수 없습니다. 개인 키 파일과 HTTPS 연결을 확인해 주세요.')}
+ }catch(e){if(seq===serial&&!data)$('jlocked').hidden=false;if(seq===serial)$('jstatus').textContent=(data?'이전 기록 유지 · ':'')+(e.message==='conflict'?'원본 버전 충돌로 갱신을 중단했습니다.':e.message==='format'?'파일 형식 또는 브라우저 보안 기능을 확인해 주세요.':e.message==='fetch'?'기록 파일을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.':'열 수 없습니다. 개인 키 파일과 HTTPS 연결을 확인해 주세요.')}
  finally{if(seq===serial){$('jfile').value='';$('jchoose').disabled=false}}
 }
 $('jchoose').onclick=()=>$('jfile').click();$('jfile').onchange=()=>{if($('jfile').files[0])load($('jfile').files[0])};
 $('jreload').onclick=()=>load();if(window.wardrobeSnapshot)$('jreload').hidden=true;
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&key&&tab&&!window.wardrobeSnapshot)load()});
+let checking=false, remotePending=false;
+async function checkLive(){
+ if(offline||document.hidden||checking||!data||!tab||saving)return;
+ const token=serial;
+ checking=true;
+ try{
+  const res=await fetch('./wardrobe-records.json',{cache:'no-store',referrerPolicy:'no-referrer'});
+  if(!res.ok)throw Error();
+  const candidate=await res.json();
+  if(token!==serial||!data)return;
+  if(candidate.format!==1||!Array.isArray(candidate.versions)||candidate.versions.length!==4||!candidate.versions.every((v,i)=>Number.isSafeInteger(v)&&v>=lastV[i]))throw Error('version');
+  if(lastV.join()===candidate.versions.join()){
+   if(candidate.data!==lastRaw)throw Error('version');
+   if($('jstatus').dataset.live==='1')$('jstatus').textContent='';
+   remotePending=false;
+   $('jtime').textContent=clock.split(' · 열람 확인')[0]+' · 열람 확인 '+stamp(Date.now())+' (한국 시간)';
+   return;
+  }
+  if(saving||document.querySelector('#jgrid .je[data-editing="yes"]')){
+   remotePending=true;$('jstatus').dataset.live='1';$('jstatus').textContent='새 기록이 있습니다. 편집을 저장한 후 새로고침해 주세요.';return
+  }
+  remotePending=false;await load(null,null,candidate);
+ }catch(e){
+  if(token===serial&&data){$('jstatus').dataset.live='1';$('jstatus').textContent=e.message==='version'?'기록 버전이 충돌해 기존 목록을 유지합니다.':'업데이트 확인 실패 · 기존 목록을 표시합니다.'}
+ }finally{checking=false}
+}
+$('jgrid').addEventListener('change',e=>{const row=e.target.closest('.je');if(row)row.dataset.editing='yes'});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkLive()});
+window.addEventListener('online',checkLive);
+if(!offline)setInterval(checkLive,60000);
+
 if(location.hash==='#favorites')change(1);if(location.hash==='#history')change(2);
 })();
